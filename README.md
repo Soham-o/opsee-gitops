@@ -33,6 +33,15 @@ An empty digest means that nothing runs. A digest that OP.see did not write open
 
 **Nothing here is a secret.** The demo services need none.
 
+## What this repository proves
+
+- **One key, one repository.** Only the App `opsee-deployer` may write to `main` directly. People, the owner included, need a pull request.
+- **Digests only.** The chart refuses a tag, a foreign image, a second replica and unknown settings.
+- **The cluster has the last word.** An admission rule refuses foreign images and tags even if Git, Argo CD or OP.see is wrong.
+- **Closed by default.** `orders` may call `payments` in its own environment, and nothing else.
+
+The rules in the cluster were tested on a disposable k3s cluster ([report](https://github.com/Soham-o/opsee/blob/main/docs/PHASE_5_REPORT.md)).
+
 ## Check a change
 
 `python3 tests/check.py` renders everything. It needs Helm.
