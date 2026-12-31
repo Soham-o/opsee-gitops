@@ -1,0 +1,33 @@
+# The last gate. It holds even if Git, Argo CD or OP.see is wrong.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata: { name: opsee-images }
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - { apiGroups: [""], apiVersions: [v1], operations: [CREATE, UPDATE], resources: [pods, pods/ephemeralcontainers] }
+      - { apiGroups: [apps], apiVersions: [v1], operations: [CREATE, UPDATE], resources: [deployments, statefulsets, daemonsets, replicasets] }
+      - { apiGroups: [batch], apiVersions: [v1], operations: [CREATE, UPDATE], resources: [jobs, cronjobs] }
+  variables:
+    - name: spec
+      expression: >-
+        object.kind == 'Pod' ? object.spec :
+        object.kind == 'CronJob' ? object.spec.jobTemplate.spec.template.spec : object.spec.template.spec
+    - name: images
+      expression: >-
+        variables.spec.containers.map(c, c.image)
+        + (has(variables.spec.initContainers) ? variables.spec.initContainers.map(c, c.image) : [])
+        + (has(variables.spec.ephemeralContainers) ? variables.spec.ephemeralContainers.map(c, c.image) : [])
+  validations:
+    - expression: variables.images.all(i, i.matches('^ghcr\\.io/soham-o/opsee-demo-(payments|orders)@sha256:[0-9a-f]{64}$'))
+      message: Only images of the demo services, named by digest, may run here
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata: { name: opsee-images }
+spec:
+  policyName: opsee-images
+  validationActions: [Deny, Audit]
+  matchResources:
+    namespaceSelector: { matchExpressions: [{ key: opsee.dev/environment, operator: Exists }] }

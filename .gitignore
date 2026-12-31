@@ -1,0 +1,6 @@
+# This repository is public and needs no secret. These lines are a safety net.
+secrets/
+.env
+.env.*
+*.pem
+*.key

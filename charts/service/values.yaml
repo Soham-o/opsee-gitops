@@ -1,0 +1,5 @@
+# Defaults. Every file in apps/ sets service, environment, image and nodePort.
+replicas: 1 # the services keep data in memory, which two replicas would not share
+env: {}
+calls: []
+calledBy: []

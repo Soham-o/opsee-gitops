@@ -1,0 +1,56 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: dev
+  namespace: argocd
+spec:
+  description: Only this repository, only the namespace dev, no cluster-wide objects
+  sourceRepos: [https://github.com/Soham-o/opsee-gitops.git]
+  destinations: [{ server: https://kubernetes.default.svc, namespace: dev }]
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - { group: "", kind: ServiceAccount }
+    - { group: "", kind: Service }
+    - { group: apps, kind: Deployment }
+    - { group: networking.k8s.io, kind: NetworkPolicy }
+    # Created by the Deployment, not from Git. Argo CD hides kinds that are missing here, and then nobody can see what really runs.
+    - { group: apps, kind: ReplicaSet }
+    - { group: "", kind: Pod }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: staging
+  namespace: argocd
+spec:
+  description: Only this repository, only the namespace staging, no cluster-wide objects
+  sourceRepos: [https://github.com/Soham-o/opsee-gitops.git]
+  destinations: [{ server: https://kubernetes.default.svc, namespace: staging }]
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - { group: "", kind: ServiceAccount }
+    - { group: "", kind: Service }
+    - { group: apps, kind: Deployment }
+    - { group: networking.k8s.io, kind: NetworkPolicy }
+    # Created by the Deployment, not from Git. Argo CD hides kinds that are missing here, and then nobody can see what really runs.
+    - { group: apps, kind: ReplicaSet }
+    - { group: "", kind: Pod }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: prod-sim
+  namespace: argocd
+spec:
+  description: Only this repository, only the namespace prod-sim, no cluster-wide objects
+  sourceRepos: [https://github.com/Soham-o/opsee-gitops.git]
+  destinations: [{ server: https://kubernetes.default.svc, namespace: prod-sim }]
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - { group: "", kind: ServiceAccount }
+    - { group: "", kind: Service }
+    - { group: apps, kind: Deployment }
+    - { group: networking.k8s.io, kind: NetworkPolicy }
+    # Created by the Deployment, not from Git. Argo CD hides kinds that are missing here, and then nobody can see what really runs.
+    - { group: apps, kind: ReplicaSet }
+    - { group: "", kind: Pod }

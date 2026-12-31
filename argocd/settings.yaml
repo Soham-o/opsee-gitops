@@ -1,0 +1,18 @@
+# Applied on top of the official Argo CD installation.
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: argocd-cm, namespace: argocd, labels: { app.kubernetes.io/name: argocd-cm, app.kubernetes.io/part-of: argocd } }
+data:
+  accounts.opsee: apiKey # OP.see reads the state of applications. It cannot sign in to the web page
+  accounts.opsee.enabled: "true"
+  timeout.reconciliation: 60s
+  exec.enabled: "false"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: argocd-rbac-cm, namespace: argocd, labels: { app.kubernetes.io/name: argocd-rbac-cm, app.kubernetes.io/part-of: argocd } }
+data:
+  policy.default: ""
+  policy.csv: |
+    p, role:watcher, applications, get, */*, allow
+    g, opsee, role:watcher

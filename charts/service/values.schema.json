@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["service", "environment", "image", "replicas", "nodePort", "env", "calls", "calledBy"],
+  "properties": {
+    "global": {},
+    "service": { "enum": ["payments", "orders"] },
+    "environment": { "enum": ["dev", "staging", "prod-sim"] },
+    "image": {
+      "type": "object", "additionalProperties": false, "required": ["repository", "digest"],
+      "properties": {
+        "repository": { "type": "string", "pattern": "^ghcr\\.io/soham-o/opsee-demo-(payments|orders)$" },
+        "digest": { "type": "string", "pattern": "^(sha256:[0-9a-f]{64})?$" }
+      }
+    },
+    "replicas": { "const": 1 },
+    "nodePort": { "type": "integer", "minimum": 30000, "maximum": 32767 },
+    "env": { "type": "object", "additionalProperties": { "type": "string" } },
+    "calls": { "type": "array", "items": { "type": "string" } },
+    "calledBy": { "type": "array", "items": { "type": "string" } }
+  }
+}

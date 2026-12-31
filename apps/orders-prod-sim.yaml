@@ -1,0 +1,10 @@
+# OP.see writes the digest line. Everything else changes through a pull request.
+service: orders
+environment: prod-sim
+image:
+  repository: ghcr.io/soham-o/opsee-demo-orders
+  digest: ""
+nodePort: 30093
+env:
+  PAYMENTS_URL: http://payments
+calls: [payments]

@@ -1,0 +1,93 @@
+{{- /* Nothing runs until OP.see has written the first digest. */ -}}
+{{- if .Values.image.digest }}
+{{- $labels := dict "app.kubernetes.io/name" .Values.service "app.kubernetes.io/part-of" "opsee-demo" }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ .Values.service }}
+  labels: {{- toYaml $labels | nindent 4 }}
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.service }}
+  labels: {{- toYaml $labels | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicas }}
+  revisionHistoryLimit: 3
+  progressDeadlineSeconds: 120
+  strategy:
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } # the old version serves until the new one is ready
+  selector:
+    matchLabels: { app.kubernetes.io/name: {{ .Values.service }} }
+  template:
+    metadata:
+      labels: {{- toYaml $labels | nindent 8 }}
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8080" }
+    spec:
+      serviceAccountName: {{ .Values.service }}
+      automountServiceAccountToken: false
+      enableServiceLinks: false # its variables would collide with the service's own PORT settings
+      terminationGracePeriodSeconds: 15
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: app
+          image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: http, containerPort: 8080 }]
+          env:
+            {{- range $name, $value := .Values.env }}
+            - { name: {{ $name }}, value: {{ $value | quote }} }
+            {{- end }}
+          readinessProbe: { httpGet: { path: /readyz, port: http }, periodSeconds: 3, failureThreshold: 3 }
+          livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 10, failureThreshold: 6 }
+          resources:
+            requests: { cpu: 25m, memory: 64Mi }
+            limits: { memory: 128Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.service }}
+  labels: {{- toYaml $labels | nindent 4 }}
+spec:
+  type: NodePort # reached only through the ports that the local cluster publishes on this computer
+  selector: { app.kubernetes.io/name: {{ .Values.service }} }
+  ports: [{ name: http, port: 80, targetPort: http, nodePort: {{ .Values.nodePort }} }]
+---
+# Everything not listed here is refused by the namespace's default-deny policy. The node itself may always connect, which is how the node port works.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Values.service }}
+  labels: {{- toYaml $labels | nindent 4 }}
+spec:
+  podSelector: { matchLabels: { app.kubernetes.io/name: {{ .Values.service }} } }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - ports: [{ port: http }]
+      from:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: monitoring } }
+        {{- range .Values.calledBy }}
+        - podSelector: { matchLabels: { app.kubernetes.io/name: {{ . }} } }
+        {{- end }}
+  egress:
+    {{- if .Values.calls }}
+    - ports: [{ port: 53, protocol: UDP }, { port: 53, protocol: TCP }]
+      to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kube-system } } }]
+    {{- end }}
+    {{- range .Values.calls }}
+    - ports: [{ port: 8080 }]
+      to: [{ podSelector: { matchLabels: { app.kubernetes.io/name: {{ . }} } } }]
+    {{- else }} []
+    {{- end }}
+{{- end }}

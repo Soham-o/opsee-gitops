@@ -1,0 +1,119 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: payments-dev
+  namespace: argocd
+spec:
+  project: dev
+  source:
+    repoURL: https://github.com/Soham-o/opsee-gitops.git
+    targetRevision: main
+    path: charts/service
+    helm:
+      releaseName: payments
+      valueFiles: [/apps/payments-dev.yaml]
+  destination: { server: https://kubernetes.default.svc, namespace: dev }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true, allowEmpty: true }
+    syncOptions: [CreateNamespace=false, ApplyOutOfSyncOnly=true]
+    retry: { limit: 5, backoff: { duration: 5s, factor: 2, maxDuration: 1m } }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: orders-dev
+  namespace: argocd
+spec:
+  project: dev
+  source:
+    repoURL: https://github.com/Soham-o/opsee-gitops.git
+    targetRevision: main
+    path: charts/service
+    helm:
+      releaseName: orders
+      valueFiles: [/apps/orders-dev.yaml]
+  destination: { server: https://kubernetes.default.svc, namespace: dev }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true, allowEmpty: true }
+    syncOptions: [CreateNamespace=false, ApplyOutOfSyncOnly=true]
+    retry: { limit: 5, backoff: { duration: 5s, factor: 2, maxDuration: 1m } }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: payments-staging
+  namespace: argocd
+spec:
+  project: staging
+  source:
+    repoURL: https://github.com/Soham-o/opsee-gitops.git
+    targetRevision: main
+    path: charts/service
+    helm:
+      releaseName: payments
+      valueFiles: [/apps/payments-staging.yaml]
+  destination: { server: https://kubernetes.default.svc, namespace: staging }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true, allowEmpty: true }
+    syncOptions: [CreateNamespace=false, ApplyOutOfSyncOnly=true]
+    retry: { limit: 5, backoff: { duration: 5s, factor: 2, maxDuration: 1m } }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: orders-staging
+  namespace: argocd
+spec:
+  project: staging
+  source:
+    repoURL: https://github.com/Soham-o/opsee-gitops.git
+    targetRevision: main
+    path: charts/service
+    helm:
+      releaseName: orders
+      valueFiles: [/apps/orders-staging.yaml]
+  destination: { server: https://kubernetes.default.svc, namespace: staging }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true, allowEmpty: true }
+    syncOptions: [CreateNamespace=false, ApplyOutOfSyncOnly=true]
+    retry: { limit: 5, backoff: { duration: 5s, factor: 2, maxDuration: 1m } }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: payments-prod-sim
+  namespace: argocd
+spec:
+  project: prod-sim
+  source:
+    repoURL: https://github.com/Soham-o/opsee-gitops.git
+    targetRevision: main
+    path: charts/service
+    helm:
+      releaseName: payments
+      valueFiles: [/apps/payments-prod-sim.yaml]
+  destination: { server: https://kubernetes.default.svc, namespace: prod-sim }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true, allowEmpty: true }
+    syncOptions: [CreateNamespace=false, ApplyOutOfSyncOnly=true]
+    retry: { limit: 5, backoff: { duration: 5s, factor: 2, maxDuration: 1m } }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: orders-prod-sim
+  namespace: argocd
+spec:
+  project: prod-sim
+  source:
+    repoURL: https://github.com/Soham-o/opsee-gitops.git
+    targetRevision: main
+    path: charts/service
+    helm:
+      releaseName: orders
+      valueFiles: [/apps/orders-prod-sim.yaml]
+  destination: { server: https://kubernetes.default.svc, namespace: prod-sim }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true, allowEmpty: true }
+    syncOptions: [CreateNamespace=false, ApplyOutOfSyncOnly=true]
+    retry: { limit: 5, backoff: { duration: 5s, factor: 2, maxDuration: 1m } }

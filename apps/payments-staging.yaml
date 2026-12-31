@@ -1,0 +1,8 @@
+# OP.see writes the digest line. Everything else changes through a pull request.
+service: payments
+environment: staging
+image:
+  repository: ghcr.io/soham-o/opsee-demo-payments
+  digest: ""
+nodePort: 30082
+calledBy: [orders]
