@@ -38,6 +38,7 @@ def main() -> int:
         check(f"{app.stem}: known to Argo CD", f"valueFiles: [/apps/{app.name}]" in argo)
         code, out = render(app, "--set", f"image.digest={DIGEST}")
         check(f"{app.stem}: renders", code == 0 and f'image: "ghcr.io/soham-o/opsee-demo-{service}@{DIGEST}"' in out)
+        check(f"{app.stem}: one outside network may connect", re.findall(r"cidr: (\S+)", out) == ["10.123.77.0/24"])
         code, out = render(app, "--set", "image.digest=")
         check(f"{app.stem}: renders nothing without a digest", code == 0 and "kind:" not in out)
     check("ports are not shared", len(set(ports)) == 6)

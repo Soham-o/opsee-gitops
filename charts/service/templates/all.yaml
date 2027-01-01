@@ -64,7 +64,8 @@ spec:
   selector: { app.kubernetes.io/name: {{ .Values.service }} }
   ports: [{ name: http, port: 80, targetPort: http, nodePort: {{ .Values.nodePort }} }]
 ---
-# Everything not listed here is refused by the namespace's default-deny policy. The node itself may always connect, which is how the node port works.
+# Everything not listed here is refused by the namespace's default-deny policy. Requests through the node port keep the address of the
+# cluster's own Docker network, where OP.see measures health. Pods have addresses in 10.42.0.0/16, so this opens nothing between them.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -77,6 +78,7 @@ spec:
     - ports: [{ port: http }]
       from:
         - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: monitoring } }
+        - ipBlock: { cidr: 10.123.77.0/24 } # "subnet" in infra/cluster/k3d.yaml of opsee
         {{- range .Values.calledBy }}
         - podSelector: { matchLabels: { app.kubernetes.io/name: {{ . }} } }
         {{- end }}
